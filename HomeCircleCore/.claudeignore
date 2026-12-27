@@ -1,0 +1,50 @@
+# Dependencies and package-manager data
+node_modules/
+.yarn/
+.pnp.*
+
+# Build artifacts
+app/.bin/
+.dist/
+build/
+
+# Test and coverage output
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.template
+
+# Infrastructure local state
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+terraform.tfvars.json
+
+# Generated analysis artifacts
+graphify-out/
+.graphify/
+.graphify_*.json
+.graphify_python
+
+# Local tooling caches
+.claude/
+.mcp/
+
+# Python virtualenvs and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# OS/editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/

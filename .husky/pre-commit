@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+export NVM_DIR="$HOME/.nvm"
+[ ! -s "$NVM_DIR/nvm.sh" ] || . "$NVM_DIR/nvm.sh"
+
+set -e
+for project in HomeCircleCore HomeCircleCoreBenchmark; do
+  if ! git diff --cached --quiet -- "$project/"; then
+    (cd "$project" && yarn lint-staged --cwd "$PWD")
+  fi
+done

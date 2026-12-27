@@ -1,0 +1,7 @@
+/.repo-backups/
+.DS_Store
+node_modules/
+coverage/
+.env
+.env.*
+!.env.template

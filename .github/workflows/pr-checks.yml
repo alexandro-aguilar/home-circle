@@ -1,0 +1,99 @@
+name: PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: PR validation (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [HomeCircleCore, HomeCircleCoreBenchmark]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Detect changed areas
+        id: changes
+        shell: bash
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/changed-files"
+          typescript=false
+          terraform=false
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              .github/workflows/pr-checks.yml)
+                typescript=true
+                terraform=true
+                continue
+                ;;
+              "$PROJECT/"*) path="${path#*/}" ;;
+              *) continue ;;
+            esac
+            case "$path" in
+              *.ts|*.tsx|*.mts|*.cts|package.json|yarn.lock|.yarnrc.yml|eslint.config.*|jest.config.*|tsconfig*.json)
+                typescript=true
+                ;;
+              *.tf|*.tf.json|*.tfvars|*.tfvars.json|.tflint.hcl|*/.tflint.hcl|*/.terraform.lock.hcl)
+                terraform=true
+                ;;
+            esac
+          done < "$RUNNER_TEMP/changed-files"
+          {
+            echo "typescript=$typescript"
+            echo "terraform=$terraform"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.typescript == 'true'
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        if: steps.changes.outputs.typescript == 'true'
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: Run ESLint
+        if: steps.changes.outputs.typescript == 'true'
+        run: yarn lint
+
+      - name: Run Jest unit tests
+        if: steps.changes.outputs.typescript == 'true' && !cancelled()
+        run: yarn test --ci --runInBand
+
+      - uses: hashicorp/setup-terraform@v3
+        if: steps.changes.outputs.terraform == 'true' && !cancelled()
+
+      - uses: terraform-linters/setup-tflint@v6
+        if: steps.changes.outputs.terraform == 'true' && !cancelled()
+        with:
+          tflint_version: v0.63.1
+
+      - name: Check Terraform formatting
+        if: steps.changes.outputs.terraform == 'true' && !cancelled()
+        run: terraform -chdir=terraform fmt -check -recursive
+
+      - name: Run TFLint
+        if: steps.changes.outputs.terraform == 'true' && !cancelled()
+        working-directory: ${{ matrix.project }}/terraform
+        run: tflint --recursive
+
+      - name: Validate Terraform
+        if: steps.changes.outputs.terraform == 'true' && !cancelled()
+        run: |
+          terraform -chdir=terraform init -backend=false
+          terraform -chdir=terraform validate

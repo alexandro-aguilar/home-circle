@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+export NVM_DIR="$HOME/.nvm"
+[ ! -s "$NVM_DIR/nvm.sh" ] || . "$NVM_DIR/nvm.sh"
+
+for project in HomeCircleCore HomeCircleCoreBenchmark; do
+  if [ -x "$project/node_modules/.bin/commitlint" ]; then
+    exec "$project/node_modules/.bin/commitlint" --config "$project/commitlint.config.js" --edit "$1"
+  fi
+done

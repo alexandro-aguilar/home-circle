@@ -1,0 +1,41 @@
+*.js
+!jest.config.js
+*.d.ts
+node_modules
+.yarn/*
+.pnp.*
+app/.bin/
+volume/
+!commitlint.config.js
+
+.env
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+terraform.tfvars.json
+
+coverage/
+
+# --- Graphify Specifics ---
+.graphify/
+graphify-out/
+.graphify_*.json
+.graphify_python
+
+# --- Python / Environment ---
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+
+# --- AI Tooling Cache ---
+.claude/
+.mcp/
+
+# --- OS / IDE ---
+.DS_Store
+.vscode/
+.idea/
